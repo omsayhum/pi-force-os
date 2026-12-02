@@ -27,6 +27,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
@@ -38,21 +40,25 @@ jobs:
             echo "Source ZIP not found: $ZIP"
             exit 1
           }
+
           mkdir -p "$RUNNER_TEMP/piforce-source"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/piforce-source"
+
           PROJECT_ROOT=$(dirname "$(find "$RUNNER_TEMP/piforce-source" -name settings.gradle -type f -print -quit)")
+
           test -f "$PROJECT_ROOT/settings.gradle" || {
             echo "Could not find settings.gradle in source ZIP"
             exit 1
           }
+
           cp -a "$PROJECT_ROOT/." "$GITHUB_WORKSPACE/"
 
-      - name: Build debug APK
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Run Android build
+      - name: Build Android APK
         run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
